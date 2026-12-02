@@ -6,6 +6,6 @@
     "start": "node index.mjs"
   },
   "dependencies": {
-    "xstate": "^5.0.0"
+    "xstate": "^5.33.4"
   }
 }

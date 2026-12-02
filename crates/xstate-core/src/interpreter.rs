@@ -1095,7 +1095,6 @@ impl Interpreter {
     }
 
     #[allow(clippy::too_many_arguments)]
-    #[allow(clippy::too_many_arguments)]
     fn send_scoped_impl<E: GuardEval>(
         &self,
         state: &StateValue,
@@ -1191,7 +1190,6 @@ impl Interpreter {
         None
     }
 
-    #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
     fn check_node_transitions_impl<E: GuardEval>(
         &self,
@@ -1297,7 +1295,6 @@ impl Interpreter {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
     fn send_along_path_impl<E: GuardEval>(
         &self,

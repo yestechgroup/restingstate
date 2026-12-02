@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `@yestechgroup/wasm@0.2.0` unpublished) — `npm install restingstate`
 - Version alignment: npm and crates.io releases now share the workspace version;
   `v0.2.1` is the first release tag containing both
+- Dependencies updated to latest: oxc 0.77 → 0.161 (parser ported to the new
+  AST: `ExportDeclaration`, `ArrowFunctionBody`, `BindingPattern` enum,
+  `JSStr` literals, `Static*` property keys), syn 2 → 3, criterion 0.5 → 0.8,
+  napi/napi-derive 2 → 3, plus all semver-compatible lockfile updates; npm
+  xstate 5.33.4, typescript 7; CI actions bumped to current majors
+- **MSRV raised 1.97 → 1.98** (required by oxc 0.161); toolchain pinned to 1.100.1
 
 ## [0.2.0] - unreleased
 

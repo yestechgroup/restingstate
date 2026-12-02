@@ -8,22 +8,13 @@ pub(super) fn lower_updater(
     arrow: &ArrowFunctionExpression,
 ) -> Result<serde_json::Value, ParseError> {
     validate_params(field, &arrow.params)?;
-    if !arrow.expression {
+    let Some(body) = arrow.body.as_expression() else {
         return Err(reject(
             field,
             "updater must be an expression body, e.g. ({ context }) => context.count + 1; block bodies are not supported",
         ));
-    }
-    let stmt = arrow
-        .body
-        .statements
-        .first()
-        .ok_or_else(|| reject(field, "updater has an empty body"))?;
-    let expr = match stmt {
-        Statement::ExpressionStatement(es) => strip_parens(&es.expression),
-        _ => return Err(reject(field, "updater body must be a single expression")),
     };
-    lower_expression(field, expr)
+    lower_expression(field, strip_parens(body))
 }
 
 fn reject(field: &str, reason: &str) -> ParseError {
@@ -48,7 +39,7 @@ fn validate_params(field: &str, params: &FormalParameters) -> Result<(), ParseEr
         ));
     }
     let pattern = &params.items[0].pattern;
-    let BindingPatternKind::ObjectPattern(obj) = &pattern.kind else {
+    let BindingPattern::ObjectPattern(obj) = pattern else {
         return Err(reject(
             field,
             "updater parameter must be a destructuring ({ context, event })",
@@ -61,7 +52,7 @@ fn validate_params(field: &str, params: &FormalParameters) -> Result<(), ParseEr
         ));
     }
     for prop in &obj.properties {
-        if prop.computed {
+        if prop.key.is_computed() {
             return Err(reject(
                 field,
                 "computed keys in the updater parameter are not supported",

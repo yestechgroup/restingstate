@@ -18,7 +18,7 @@ xstate-ir = { path = "../xstate-ir" }
 serde_json.workspace = true
 
 [dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
+criterion = { version = "0.8", features = ["html_reports"] }
 xstate-core = { path = "../xstate-core" }
 xstate-ir = { path = "../xstate-ir" }
 xstate-backend-native = { path = "../xstate-backend-native" }

@@ -21,7 +21,7 @@ Per the epic's crate split:
 - **Semver policy:** the workspace ships a single version (`workspace.package`). Until 1.0,
   breaking changes to stable crates bump the minor version; additive changes bump the patch.
   Releases are tag-driven (`vX.Y.Z`) with crates.io and npm artifacts built from the tag (epic #26).
-- **MSRV:** **1.97** (`rust-toolchain.toml` pins 1.97.1; `Cargo.toml` declares `rust-version = "1.97"`).
+- **MSRV:** **1.98** (`rust-toolchain.toml` pins 1.100.1; `Cargo.toml` declares `rust-version = "1.98"`).
   An MSRV bump is a breaking change.
 - **The Interpreter path is the supported runtime.** Codegen/`#[xstate]` is beta and intentionally
   limited; do not build plugins against it ([runtime-paths.md](runtime-paths.md)).

@@ -2,7 +2,7 @@
 name = "rust-token-bucket"
 version = "0.2.1"
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.98"
 publish = false
 
 [dependencies]

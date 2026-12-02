@@ -33,7 +33,7 @@ xstate-parser         = { git = "https://github.com/yestechgroup/restingstate", 
 xstate-backend-native = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
 ```
 
-- **MSRV:** 1.97 (`rust-version = "1.97"`; an MSRV bump is a breaking change — see
+- **MSRV:** 1.98 (`rust-version = "1.98"`; an MSRV bump is a breaking change — see
   [contracts.md](contracts.md)). Tags `vX.Y.Z` are cut per the workspace version.
 - **Feature-flag rule for WASM targets:** the `async` default feature pulls tokio.
   When compiling for `wasm32-unknown-unknown`, disable it:
