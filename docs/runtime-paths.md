@@ -9,19 +9,19 @@
 The project has two runtime paths that both consume `xstate-ir` `Machine` definitions, but they
 implement wildly different subsets of XState semantics:
 
-1. **The Interpreter path** (`crates/xstate-core`) — a tree-walking interpreter
-   (`Interpreter`, `crates/xstate-core/src/interpreter.rs:148`) that resolves compound, parallel,
+1. **The Interpreter path** (`crates/restingstate-core`) — a tree-walking interpreter
+   (`Interpreter`, `crates/restingstate-core/src/interpreter.rs:148`) that resolves compound, parallel,
    final, and history states, runs eventless (`always`) and delayed (`after`) transitions, bubbles
    events, orders entry/exit actions, evaluates guards and executes actions via
-   `GuardRegistry`/`ActionRegistry` (`crates/xstate-core/src/guards.rs:29`,
-   `crates/xstate-core/src/actions.rs:33`, plumbed through `MachineLogic::new_with_registries`,
-   `crates/xstate-core/src/actor_logic.rs:76` and `Interpreter::send_with_registry`,
-   `crates/xstate-core/src/interpreter.rs:506`),    polls `after` deadlines against the `Clock`
-   trait (`crates/xstate-core/src/clock.rs:1`; deadline-gated poll model, never eventless —
+   `GuardRegistry`/`ActionRegistry` (`crates/restingstate-core/src/guards.rs:29`,
+   `crates/restingstate-core/src/actions.rs:33`, plumbed through `MachineLogic::new_with_registries`,
+   `crates/restingstate-core/src/actor_logic.rs:76` and `Interpreter::send_with_registry`,
+   `crates/restingstate-core/src/interpreter.rs:506`),    polls `after` deadlines against the `Clock`
+   trait (`crates/restingstate-core/src/clock.rs:1`; deadline-gated poll model, never eventless —
    exact semantics in [contracts.md](contracts.md#delayed-transitions-after--exact-semantics)),
    and supports versioned persistence including
    history and after deadlines (`Interpreter::persisted_snapshot` / `restore_persisted`,
-   `crates/xstate-core/src/interpreter.rs:283-299`). Invoked and spawned actors are supported on
+   `crates/restingstate-core/src/interpreter.rs:283-299`). Invoked and spawned actors are supported on
    this path through the actor backends (Tokio via `xstate-actor`, single-threaded via
    `xstate-backend-native` for WASM). This is the path exercised by the xstate.js compatibility
    harness (25 hand-crafted vectors across 13 categories plus 34 extracted vectors under
@@ -37,7 +37,7 @@ implement wildly different subsets of XState semantics:
    actions, compound/parallel resolution, history, `always`, done transitions, event bubbling,
    multi-target transitions, and invoke have no generated counterpart. The default
    `Machine::send` pushes every previous state onto `Snapshot.history`
-   (`crates/xstate-core/src/machine.rs:35`), but the generated `transition` never consults it —
+   (`crates/restingstate-core/src/machine.rs:35`), but the generated `transition` never consults it —
    history is write-only on this path.
 
 Anyone building EnvHarness (or any plugin) against the proc-macro path silently gets a broken
@@ -65,8 +65,8 @@ Everything else is out of scope for codegen until further notice.
 | Capability | Interpreter path | codegen / `#[xstate]` path |
 |---|---|---|
 | Compound/parallel/final states, history (shallow + deep), `always`, `after` (polled via `Clock`), done transitions, event bubbling, entry/exit ordering, multi-target | ✅ xstate.js-validated (compat harness: 25 hand-crafted + generated vectors under `tests/compatibility/machines/`) | ❌ flat `(State, Event) -> State` match (`crates/xstate-codegen/src/generator.rs:127-200`, match at `:193-196`) |
-| Guards/actions at runtime | ✅ `GuardRegistry`/`ActionRegistry` + `MachineLogic::new_with_registries` (`crates/xstate-core/src/actor_logic.rs:76`, `crates/xstate-core/src/interpreter.rs:506`) | ❌ targets only; `delay_ms` explicitly skipped (`crates/xstate-codegen/src/generator.rs:67-70`, `:133-136`) |
-| Persistence | ✅ versioned persisted snapshots incl. history + `after` deadlines (`crates/xstate-core/src/interpreter.rs:283-299`) | ❌ |
+| Guards/actions at runtime | ✅ `GuardRegistry`/`ActionRegistry` + `MachineLogic::new_with_registries` (`crates/restingstate-core/src/actor_logic.rs:76`, `crates/restingstate-core/src/interpreter.rs:506`) | ❌ targets only; `delay_ms` explicitly skipped (`crates/xstate-codegen/src/generator.rs:67-70`, `:133-136`) |
+| Persistence | ✅ versioned persisted snapshots incl. history + `after` deadlines (`crates/restingstate-core/src/interpreter.rs:283-299`) | ❌ |
 | Invoke / parent-child actors | ✅ supported on the Interpreter path via the actor backends (Tokio: `xstate-actor`; single-threaded/WASM: `xstate-backend-native`) | ❌ |
 
 ### Alternatives considered
@@ -93,7 +93,7 @@ Revisit if proc-macro ergonomics become a stated requirement for plugin authors.
   transitions are dropped at codegen time). Feature requests against the codegen path for these
   capabilities will be redirected to the Interpreter path.
 - **Plugin work must target the Interpreter.** EnvHarness and any future plugins build on
-  `xstate-core` (`Interpreter`, `MachineLogic`, registries, actor backends), not on generated
+  `restingstate-core` (`Interpreter`, `MachineLogic`, registries, actor backends), not on generated
   code.
 - **The conformance profile in `AGENTS.md` is annotated per path** (I = Interpreter,
   C = codegen, B = both) so the split is visible at a glance.

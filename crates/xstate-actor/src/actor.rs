@@ -2,12 +2,12 @@ use std::sync::Arc;
 use std::sync::RwLock;
 use tokio::sync::mpsc;
 
-use xstate_core::Interpreter;
-use xstate_core::StateValue;
-use xstate_core::actions::ActionRegistry;
-use xstate_core::actor_logic::ActorLogic;
-use xstate_core::clock::Clock;
-use xstate_core::guards::GuardRegistry;
+use restingstate_core::Interpreter;
+use restingstate_core::StateValue;
+use restingstate_core::actions::ActionRegistry;
+use restingstate_core::actor_logic::ActorLogic;
+use restingstate_core::clock::Clock;
+use restingstate_core::guards::GuardRegistry;
 use xstate_ir::{StateNode, StateType};
 
 use crate::handle::{ActorHandle, ActorStatus};

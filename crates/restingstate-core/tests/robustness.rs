@@ -1,7 +1,7 @@
 // Interpreter send() robustness matrix — issue #29.
-use xstate_core::StateValue;
-use xstate_core::clock::MockClock;
-use xstate_core::interpreter::{Interpreter, PersistError};
+use restingstate_core::StateValue;
+use restingstate_core::clock::MockClock;
+use restingstate_core::interpreter::{Interpreter, PersistError};
 use xstate_ir::{Action, ContextSchema, Guard, Machine, StateNode, StateType, Transition};
 
 fn no_guards() -> impl Fn(&str, &serde_json::Value, &serde_json::Value) -> bool {

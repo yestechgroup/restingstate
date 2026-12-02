@@ -1,6 +1,6 @@
 // Native actor-system abuse robustness matrix — issue #29.
+use restingstate_core::backend::{ActorHandle, ActorSystem};
 use xstate_backend_native::NativeActorSystem;
-use xstate_core::backend::{ActorHandle, ActorSystem};
 use xstate_ir::{Action, ContextSchema, InvokeConfig, Machine, StateNode, StateType, Transition};
 
 fn atomic(name: &str, transitions: Vec<Transition>) -> StateNode {
@@ -95,12 +95,12 @@ fn double_stop_is_idempotent() {
     handle.stop();
     assert_eq!(
         system.status("a"),
-        Some(xstate_core::backend::ActorStatus::Stopped)
+        Some(restingstate_core::backend::ActorStatus::Stopped)
     );
     handle.stop();
     assert_eq!(
         system.status("a"),
-        Some(xstate_core::backend::ActorStatus::Stopped)
+        Some(restingstate_core::backend::ActorStatus::Stopped)
     );
 
     handle.send(serde_json::json!({"type": "toggle"}));
@@ -149,25 +149,25 @@ fn stop_parent_mid_invoke_cleans_up_child() {
     parent.send(serde_json::json!({"type": "LOAD"}));
     assert_eq!(
         system.status("runner.child"),
-        Some(xstate_core::backend::ActorStatus::Running),
+        Some(restingstate_core::backend::ActorStatus::Running),
         "control: the child must be running mid-invoke"
     );
 
     parent.stop();
     assert_eq!(
         system.status("runner"),
-        Some(xstate_core::backend::ActorStatus::Stopped)
+        Some(restingstate_core::backend::ActorStatus::Stopped)
     );
     assert_eq!(
         system.status("runner.child"),
-        Some(xstate_core::backend::ActorStatus::Stopped),
+        Some(restingstate_core::backend::ActorStatus::Stopped),
         "stopping the parent mid-invoke must cascade to the child"
     );
 
     system.send_to("runner.child", serde_json::json!({"type": "FINISH"}));
     assert_eq!(
         system.status("runner.child"),
-        Some(xstate_core::backend::ActorStatus::Stopped),
+        Some(restingstate_core::backend::ActorStatus::Stopped),
         "stopped child must ignore events"
     );
 }
@@ -220,7 +220,7 @@ fn machine_with_unknown_initial_state_spawns_without_panicking() {
     handle.send(serde_json::json!({"type": "toggle"}));
     assert_eq!(
         system.status("broken"),
-        Some(xstate_core::backend::ActorStatus::Running),
+        Some(restingstate_core::backend::ActorStatus::Running),
         "the actor must stay alive and ignore events it cannot resolve (#29)"
     );
 }
@@ -240,7 +240,7 @@ fn machine_with_unknown_compound_initial_child_spawns_without_panicking() {
     handle.send(serde_json::json!({"type": "GO"}));
     assert_eq!(
         system.status("broken"),
-        Some(xstate_core::backend::ActorStatus::Running)
+        Some(restingstate_core::backend::ActorStatus::Running)
     );
 }
 
@@ -345,7 +345,7 @@ fn self_sending_machine_is_bounded_not_wedged() {
     );
     assert_eq!(
         system.status("looper"),
-        Some(xstate_core::backend::ActorStatus::Running),
+        Some(restingstate_core::backend::ActorStatus::Running),
         "the actor survives a bounded dispatch"
     );
 }

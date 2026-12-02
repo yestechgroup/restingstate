@@ -1,8 +1,8 @@
-use xstate_core::ActorLogic;
-use xstate_core::Interpreter;
-use xstate_core::MachineLogic;
-use xstate_core::StateValue;
-use xstate_core::clock::MockClock;
+use restingstate_core::ActorLogic;
+use restingstate_core::Interpreter;
+use restingstate_core::MachineLogic;
+use restingstate_core::StateValue;
+use restingstate_core::clock::MockClock;
 use xstate_ir::{ContextSchema, Machine, StateNode, StateType, Transition};
 
 fn no_guards() -> impl Fn(&str, &serde_json::Value, &serde_json::Value) -> bool {

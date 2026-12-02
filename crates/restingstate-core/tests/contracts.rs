@@ -2,14 +2,14 @@
 
 use std::sync::{Arc, Mutex};
 
-use xstate_core::ActionRegistry;
-use xstate_core::ActorLogic;
-use xstate_core::GuardRegistry;
-use xstate_core::Interpreter;
-use xstate_core::MachineLogic;
-use xstate_core::StateValue;
-use xstate_core::clock::MockClock;
-use xstate_core::interpreter::{PERSISTED_SNAPSHOT_VERSION, PersistError};
+use restingstate_core::ActionRegistry;
+use restingstate_core::ActorLogic;
+use restingstate_core::GuardRegistry;
+use restingstate_core::Interpreter;
+use restingstate_core::MachineLogic;
+use restingstate_core::StateValue;
+use restingstate_core::clock::MockClock;
+use restingstate_core::interpreter::{PERSISTED_SNAPSHOT_VERSION, PersistError};
 use xstate_ir::{Action, ContextField, ContextSchema, Machine, StateNode, StateType, Transition};
 
 fn no_guards() -> impl Fn(&str, &serde_json::Value, &serde_json::Value) -> bool {

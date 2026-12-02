@@ -366,9 +366,9 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 name = "embed"
 version = "0.2.0"
 dependencies = [
+ "restingstate-core",
  "serde_json",
  "xstate-backend-native",
- "xstate-core",
  "xstate-ir",
  "xstate-parser",
 ]
@@ -1363,23 +1363,36 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 name = "restingstate"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde_json",
  "xstate-actor",
  "xstate-backend-native",
  "xstate-codegen",
- "xstate-core",
  "xstate-ir",
  "xstate-macro",
  "xstate-parser",
 ]
 
 [[package]]
+name = "restingstate-core"
+version = "0.2.1"
+dependencies = [
+ "js-sys",
+ "proptest",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "xstate-ir",
+]
+
+[[package]]
 name = "rust-dynamic"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde",
  "serde_json",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -1387,9 +1400,9 @@ dependencies = [
 name = "rust-runner"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde",
  "serde_json",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -1397,9 +1410,9 @@ dependencies = [
 name = "rust-token-bucket"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde",
  "serde_json",
- "xstate-core",
  "xstate-macro",
 ]
 
@@ -2016,11 +2029,11 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 name = "xstate-actor"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde",
  "serde_json",
  "thiserror",
  "tokio",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -2028,8 +2041,8 @@ dependencies = [
 name = "xstate-backend-native"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde_json",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -2038,9 +2051,9 @@ name = "xstate-bench"
 version = "0.2.1"
 dependencies = [
  "criterion",
+ "restingstate-core",
  "serde_json",
  "xstate-backend-native",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -2054,19 +2067,6 @@ dependencies = [
  "serde_json",
  "syn 3.0.10",
  "thiserror",
- "xstate-ir",
-]
-
-[[package]]
-name = "xstate-core"
-version = "0.2.1"
-dependencies = [
- "js-sys",
- "proptest",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
  "xstate-ir",
 ]
 
@@ -2096,9 +2096,9 @@ dependencies = [
 name = "xstate-macro-test"
 version = "0.2.1"
 dependencies = [
+ "restingstate-core",
  "serde",
  "serde_json",
- "xstate-core",
  "xstate-macro",
 ]
 
@@ -2109,9 +2109,9 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
+ "restingstate-core",
  "serde",
  "serde_json",
- "xstate-core",
  "xstate-ir",
 ]
 
@@ -2134,13 +2134,13 @@ version = "0.2.1"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",
+ "restingstate-core",
  "serde",
  "serde-wasm-bindgen",
  "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-test",
  "xstate-backend-native",
- "xstate-core",
  "xstate-ir",
 ]
 

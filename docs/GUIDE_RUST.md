@@ -7,7 +7,7 @@ Add these dependencies to your `Cargo.toml`:
 ```toml
 [dependencies]
 xstate-macro = "0.1"
-xstate-core = "0.1"
+restingstate-core = "0.1"
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -34,7 +34,7 @@ Invoke the macro in `main.rs`:
 
 ```rust
 use xstate_macro::xstate;
-use xstate_core::Machine;
+use restingstate_core::Machine;
 
 xstate!("machines/toggle.ts");
 
@@ -71,7 +71,7 @@ pub struct Context { pub count: i64 }
 
 pub struct MachineImpl;
 
-impl ::xstate_core::Machine for MachineImpl {
+impl ::restingstate_core::Machine for MachineImpl {
     type State = State;
     type Event = Event;
     type Context = Context;
@@ -109,7 +109,7 @@ Key points:
 Entry, exit, and transition actions are stored as string identifiers. You supply the behaviour by implementing the `Actions` trait:
 
 ```rust
-use xstate_core::machine::Actions;
+use restingstate_core::machine::Actions;
 
 struct MyActions;
 impl Actions<Context> for MyActions {
@@ -155,7 +155,7 @@ When using the dynamic `Interpreter` (section 7), enter/exit/transition actions 
 Guards are predicate functions keyed by name. Implement the `Guards` trait:
 
 ```rust
-use xstate_core::machine::Guards;
+use restingstate_core::machine::Guards;
 
 struct MyGuards;
 impl Guards<Context> for MyGuards {
@@ -232,7 +232,7 @@ The flat enum gets all atomic leaves (`Loading`, `Fetching`, `Rendering`, `Loade
 When you need to load machines at runtime (from JSON, a database, or dynamic user input), use the `Interpreter` directly. It works with the `xstate_ir::Machine` IR type and string-keyed `StateValue`:
 
 ```rust
-use xstate_core::{Interpreter, StateValue};
+use restingstate_core::{Interpreter, StateValue};
 use xstate_ir::Machine;
 
 let json_str = r#"{
@@ -280,7 +280,7 @@ Serialises to JSON in XState's format: `"green"`, `{"processing":"auth"}`, `{"fe
 All generated types derive `serde::Serialize` and `serde::Deserialize`. Use `Machine::start()` for an initial `Snapshot`, or build one manually:
 
 ```rust
-use xstate_core::{Machine, Snapshot};
+use restingstate_core::{Machine, Snapshot};
 
 let machine = MachineImpl;
 let snapshot = machine.start();

@@ -2,7 +2,7 @@ use std::env;
 use std::fs;
 use std::process;
 
-use xstate_core::{Interpreter, MockClock};
+use restingstate_core::{Interpreter, MockClock};
 
 #[derive(Debug, serde::Deserialize)]
 #[allow(dead_code)]
@@ -93,7 +93,7 @@ fn main() {
     let initial_state = interpreter.initial_state();
     let initial_context = interpreter.initial_context();
 
-    let expected_initial: xstate_core::StateValue =
+    let expected_initial: restingstate_core::StateValue =
         serde_json::from_value(test_vector.protocol.initial.value.clone()).unwrap_or_else(|e| {
             eprintln!("Warning: could not deserialize initial value: {}", e);
             initial_state.clone()

@@ -1,13 +1,13 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use xstate_core::StateValue;
-use xstate_core::actions::ActionRegistry;
-use xstate_core::actor_logic::{ActorLogic, MachineLogic};
-use xstate_core::backend::{ActorHandle, ActorStatus, ActorSystem as BackendActorSystem};
-use xstate_core::clock::MockClock;
-use xstate_core::guards::GuardRegistry;
-use xstate_core::interpreter::Interpreter;
+use restingstate_core::StateValue;
+use restingstate_core::actions::ActionRegistry;
+use restingstate_core::actor_logic::{ActorLogic, MachineLogic};
+use restingstate_core::backend::{ActorHandle, ActorStatus, ActorSystem as BackendActorSystem};
+use restingstate_core::clock::MockClock;
+use restingstate_core::guards::GuardRegistry;
+use restingstate_core::interpreter::Interpreter;
 use xstate_ir::{Machine, StateNode, StateType, Transition};
 
 type Mailbox = Arc<Mutex<Vec<Effect>>>;
@@ -133,7 +133,7 @@ impl Inner {
         let mailbox: Mailbox = Arc::new(Mutex::new(Vec::new()));
 
         let send_mailbox = mailbox.clone();
-        actions.register(xstate_core::ActionImpl::new(
+        actions.register(restingstate_core::ActionImpl::new(
             "xstate.send_to",
             move |args, _, _| {
                 let target = args
@@ -151,7 +151,7 @@ impl Inner {
 
         let parent_for_send = parent.map(|p| p.to_string());
         let parent_mailbox = mailbox.clone();
-        actions.register(xstate_core::ActionImpl::new(
+        actions.register(restingstate_core::ActionImpl::new(
             "xstate.send_parent",
             move |args, _, _| {
                 if let Some(parent) = &parent_for_send {
@@ -166,7 +166,7 @@ impl Inner {
 
         let spawn_actor_id = actor_id.to_string();
         let spawn_mailbox = mailbox.clone();
-        actions.register(xstate_core::ActionImpl::new(
+        actions.register(restingstate_core::ActionImpl::new(
             "xstate.spawn",
             move |args, _, _| {
                 let machine_name = args
@@ -373,7 +373,7 @@ impl NativeActorSystem {
         id: &str,
         machine: Machine,
         persisted: &serde_json::Value,
-    ) -> Result<NativeActorHandle, xstate_core::interpreter::PersistError> {
+    ) -> Result<NativeActorHandle, restingstate_core::interpreter::PersistError> {
         let prepared = prepare_machine(&machine, id);
         let (guards, actions, mailbox) = self.inner.machine_registries(id, None);
         let interp = Interpreter::new(prepared.clone());
@@ -591,9 +591,9 @@ mod invoke_tests {
     use super::*;
     use std::sync::atomic::{AtomicBool, Ordering};
 
-    use xstate_core::actions::{ActionImpl, ActionRegistry};
-    use xstate_core::actor_logic::PromiseLogic;
-    use xstate_core::guards::{GuardImpl, GuardRegistry};
+    use restingstate_core::actions::{ActionImpl, ActionRegistry};
+    use restingstate_core::actor_logic::PromiseLogic;
+    use restingstate_core::guards::{GuardImpl, GuardRegistry};
     use xstate_ir::{
         Action, ContextSchema, InvokeConfig, Machine, StateNode, StateType, Transition,
     };
@@ -1043,7 +1043,7 @@ mod invoke_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xstate_core::actor_logic::ReducerLogic;
+    use restingstate_core::actor_logic::ReducerLogic;
 
     #[test]
     fn spawn_and_send() {
@@ -1188,12 +1188,14 @@ mod tests {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
 
-        use xstate_core::actions::ActionRegistry;
-        use xstate_core::actor_logic::MachineLogic;
-        use xstate_core::clock::MockClock;
-        use xstate_core::guards::{GuardImpl, GuardRegistry};
-        use xstate_core::interpreter::Interpreter;
-        use xstate_core::xstate_ir::{ContextSchema, Machine, StateNode, StateType, Transition};
+        use restingstate_core::actions::ActionRegistry;
+        use restingstate_core::actor_logic::MachineLogic;
+        use restingstate_core::clock::MockClock;
+        use restingstate_core::guards::{GuardImpl, GuardRegistry};
+        use restingstate_core::interpreter::Interpreter;
+        use restingstate_core::xstate_ir::{
+            ContextSchema, Machine, StateNode, StateType, Transition,
+        };
 
         let allowed = Arc::new(AtomicBool::new(false));
         let flag = allowed.clone();
@@ -1216,7 +1218,7 @@ mod tests {
                     transitions: vec![Transition {
                         event: "TOGGLE".into(),
                         target: Some("on".into()),
-                        guard: Some(xstate_core::xstate_ir::Guard {
+                        guard: Some(restingstate_core::xstate_ir::Guard {
                             name: "canToggle".into(),
                             params: None,
                         }),

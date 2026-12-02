@@ -1,6 +1,6 @@
+use restingstate_core::Interpreter;
+use restingstate_core::clock::MockClock;
 use xstate_actor::ActorSystem;
-use xstate_core::Interpreter;
-use xstate_core::clock::MockClock;
 use xstate_ir::*;
 
 fn toggle_machine() -> Machine {

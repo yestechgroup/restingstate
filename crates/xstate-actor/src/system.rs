@@ -3,11 +3,11 @@ use std::sync::{Arc, Mutex, RwLock};
 
 use tokio::sync::mpsc;
 
-use xstate_core::Interpreter;
-use xstate_core::actions::ActionRegistry;
-use xstate_core::actor_logic::ActorLogic;
-use xstate_core::clock::{Clock, MockClock};
-use xstate_core::guards::GuardRegistry;
+use restingstate_core::Interpreter;
+use restingstate_core::actions::ActionRegistry;
+use restingstate_core::actor_logic::ActorLogic;
+use restingstate_core::clock::{Clock, MockClock};
+use restingstate_core::guards::GuardRegistry;
 use xstate_ir::Machine;
 
 use crate::actor::{ActorMessage, SpawnRequest, spawn_actor, spawn_actor_logic};
@@ -283,7 +283,7 @@ impl ActorSystem {
         interpreter: Interpreter,
         clock: impl Clock + 'static,
         id: String,
-        initial_state: xstate_core::StateValue,
+        initial_state: restingstate_core::StateValue,
         initial_context: serde_json::Value,
     ) -> String {
         let handle = spawn_actor(
@@ -313,7 +313,7 @@ impl ActorSystem {
         clock: impl Clock + 'static,
         id: String,
         persisted: &serde_json::Value,
-    ) -> Result<String, xstate_core::interpreter::PersistError> {
+    ) -> Result<String, restingstate_core::interpreter::PersistError> {
         let (state, context) = interpreter.restore_persisted(persisted)?;
         let handle = spawn_actor(
             interpreter,
@@ -424,7 +424,7 @@ impl Default for ActorSystem {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xstate_core::clock::MockClock;
+    use restingstate_core::clock::MockClock;
     use xstate_ir::{Action, ContextSchema, Machine, StateNode, StateType, Transition};
 
     fn toggle_machine() -> Machine {
@@ -1151,8 +1151,8 @@ mod tests {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
 
-        use xstate_core::actions::ActionRegistry;
-        use xstate_core::guards::{GuardImpl, GuardRegistry};
+        use restingstate_core::actions::ActionRegistry;
+        use restingstate_core::guards::{GuardImpl, GuardRegistry};
 
         let allowed = Arc::new(AtomicBool::new(false));
         let flag = allowed.clone();
@@ -1232,8 +1232,8 @@ mod tests {
 
     #[tokio::test]
     async fn registry_action_composes_with_send_to_builtin() {
-        use xstate_core::actions::{ActionImpl, ActionRegistry};
-        use xstate_core::guards::GuardRegistry;
+        use restingstate_core::actions::{ActionImpl, ActionRegistry};
+        use restingstate_core::guards::GuardRegistry;
 
         let child_machine = Machine {
             id: "child".into(),

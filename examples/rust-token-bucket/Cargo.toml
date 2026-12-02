@@ -7,6 +7,6 @@ publish = false
 
 [dependencies]
 xstate-macro = { path = "../../crates/xstate-macro" }
-xstate-core = { path = "../../crates/xstate-core" }
+restingstate-core = { path = "../../crates/restingstate-core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { workspace = true }

@@ -12,7 +12,7 @@
 //! | Crate | Role |
 //! |-------|------|
 //! | [`xstate_ir`] | Language-neutral machine IR (serde types, validation, JSON schema) |
-//! | [`xstate_core`] | Interpreter, snapshots, guards/actions registries, actor logic, backend traits |
+//! | [`restingstate_core`] | Interpreter, snapshots, guards/actions registries, actor logic, backend traits |
 //! | [`xstate_parser`] | TypeScript machine configs → IR (OXC-based) |
 //! | [`xstate_backend_native`] | Synchronous, WASM-compatible actor backend |
 //! | [`xstate_actor`] | Tokio-based async actor backend |
@@ -34,17 +34,17 @@
 //! # let _ = snapshot;
 //! ```
 
+pub use restingstate_core;
 pub use xstate_actor;
 pub use xstate_backend_native;
 pub use xstate_codegen;
-pub use xstate_core;
 pub use xstate_ir;
 pub use xstate_macro;
 pub use xstate_parser;
 
 /// The one-stop import for the common runtime surface.
 pub mod prelude {
-    pub use xstate_core::{
+    pub use restingstate_core::{
         ActionRegistry, ActorLogic, Clock, GuardRegistry, InstantClock, Interpreter, MachineLogic,
         MockClock, Snapshot, StateValue, validate_machine_json,
     };

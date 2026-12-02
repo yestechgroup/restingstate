@@ -42,7 +42,7 @@ Validation             — Unreachable states, dead ends, non-determinism, cycle
 xstate-codegen         — Generate Rust enums, structs, match-based transition fn
     │
     ▼
-xstate-core            — Pure Rust runtime (no TS/JS dependency)
+restingstate-core            — Pure Rust runtime (no TS/JS dependency)
     │
     ├── native (xstate-actor, Tokio-based)
     ├── WASM (xstate-backend-native, synchronous)
@@ -54,7 +54,7 @@ xstate-core            — Pure Rust runtime (no TS/JS dependency)
 ```
 crates/
 ├── xstate-ir/              # Language-neutral IR (serde)
-├── xstate-core/            # Runtime (Machine trait, Interpreter, StateValue, ActorLogic, backend traits)
+├── restingstate-core/            # Runtime (Machine trait, Interpreter, StateValue, ActorLogic, backend traits)
 ├── xstate-parser/          # OXC-based TS parser
 ├── xstate-codegen/         # IR → Rust source (quote/syn)
 ├── xstate-macro/           # #[xstate("path.ts")] proc macro
@@ -68,15 +68,15 @@ crates/
 | Crate | Purpose | Depends On |
 |-------|---------|------------|
 | `xstate-ir` | Language-neutral XState intermediate representation | — |
-| `xstate-core` | Pure Rust runtime (Machine trait, Snapshot, StateValue, Interpreter, ActorLogic, backend traits) | `xstate-ir` |
+| `restingstate-core` | Pure Rust runtime (Machine trait, Snapshot, StateValue, Interpreter, ActorLogic, backend traits) | `xstate-ir` |
 | `xstate-parser` | OXC-based TypeScript parser, extracts XState AST → IR | `xstate-ir` |
 | `xstate-codegen` | `quote`/`syn` Rust code generator (IR → Rust source) | `xstate-ir` |
 | `xstate-macro` | `#[xstate("path.ts")]` proc macro | `xstate-ir`, `xstate-parser`, `xstate-codegen` |
-| `xstate-napi` | Node.js native bindings | `xstate-core` |
-| `xstate-actor` | Async actor system (Tokio, spawn, send_to, send_parent) | `xstate-core`, `tokio` |
-| `xstate-backend-native` | Single-threaded WASM-compatible actor system | `xstate-core` |
-| `xstate-wasm` | WASM bindings (JsMachine, JsActorSystem, JS callbacks) | `xstate-core`, `xstate-backend-native`, `wasm-bindgen` |
-| `xstate-bench` | Criterion benchmarks for Interpreter and NativeActorSystem | `xstate-core`, `xstate-backend-native`, `criterion` |
+| `xstate-napi` | Node.js native bindings | `restingstate-core` |
+| `xstate-actor` | Async actor system (Tokio, spawn, send_to, send_parent) | `restingstate-core`, `tokio` |
+| `xstate-backend-native` | Single-threaded WASM-compatible actor system | `restingstate-core` |
+| `xstate-wasm` | WASM bindings (JsMachine, JsActorSystem, JS callbacks) | `restingstate-core`, `xstate-backend-native`, `wasm-bindgen` |
+| `xstate-bench` | Criterion benchmarks for Interpreter and NativeActorSystem | `restingstate-core`, `xstate-backend-native`, `criterion` |
 
 ---
 
@@ -109,7 +109,7 @@ let new_state = machine.transition(&state, &Event::Toggle, &mut ctx);
 Load a machine definition from JSON at runtime and step through it with the `Interpreter`. This path supports guards and actions supplied as closures.
 
 ```rust
-use xstate_core::Interpreter;
+use restingstate_core::Interpreter;
 use xstate_ir::Machine;
 
 let machine: Machine = serde_json::from_str(&json)?;
@@ -343,7 +343,7 @@ restingstate = { git = "https://github.com/yestechgroup/restingstate", tag = "v0
 ```
 
 The umbrella crate re-exports the full public surface (`prelude`, Interpreter,
-registries, actor backends, IR); individual crates (`xstate-core`,
+registries, actor backends, IR); individual crates (`restingstate-core`,
 `xstate-parser`, …) are also dependable directly.
 
 **npm** — the WASM build ships as [`restingstate`](https://www.npmjs.com/package/restingstate):

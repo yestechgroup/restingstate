@@ -1,4 +1,4 @@
-use xstate_core::{Actions, Guards, Machine};
+use restingstate_core::{Actions, Guards, Machine};
 use xstate_macro::xstate;
 
 xstate!("machines/token-bucket.ts");

@@ -45,8 +45,8 @@ jobs:
       - name: Build xstate-backend-native for WASM
         run: cargo build -p xstate-backend-native --target wasm32-unknown-unknown
 
-      - name: Build xstate-core without async for WASM
-        run: cargo build -p xstate-core --no-default-features --target wasm32-unknown-unknown
+      - name: Build restingstate-core without async for WASM
+        run: cargo build -p restingstate-core --no-default-features --target wasm32-unknown-unknown
 
   compatibility:
     needs: build-and-test
@@ -214,7 +214,7 @@ jobs:
         if: steps.baseline.outputs.tag != ''
         uses: obi1kenobi/cargo-semver-checks-action@v2
         with:
-          package: xstate-ir,xstate-core,xstate-parser,xstate-backend-native,xstate-actor,xstate-codegen,xstate-macro,restingstate
+          package: xstate-ir,restingstate-core,xstate-parser,xstate-backend-native,xstate-actor,xstate-codegen,xstate-macro,restingstate
           baseline-rev: ${{ steps.baseline.outputs.tag }}
           # Rust was already set up above from rust-toolchain.toml; don't re-install stable.
           rust-toolchain: manual
@@ -241,11 +241,14 @@ jobs:
   # Publish dry-runs so metadata rot fails CI instead of release day.
   # KNOWN LIMITATION: `cargo publish --dry-run` re-resolves the crate's deps
   # against crates.io, so any crate depending on a workspace sibling that isn't
-  # published yet fails with "no matching package named `xstate-*` found"
+  # published yet fails with "no matching package named `xstate-*`/`restingstate-*` found"
   # (chicken-and-egg: nothing is on crates.io before the first release). Those
   # failures are tolerated; ANY OTHER failure (missing description, license,
   # bad metadata, real build error) still fails the job via the triage below.
   # xstate-ir has no workspace deps, so its dry-run is expected to truly pass.
+  # A name taken on crates.io by another project shows up instead as "failed to
+  # select a version for the requirement" and is NOT tolerated (that is how the
+  # `xstate-core` squat was caught; the crate is now `restingstate-core`).
   publish-dry-run:
     needs: build-and-test
     runs-on: ubuntu-latest
@@ -260,12 +263,12 @@ jobs:
         run: |
           set -u -o pipefail
           rc=0
-          for crate in xstate-ir xstate-core xstate-parser xstate-backend-native xstate-actor xstate-codegen xstate-macro restingstate; do
+          for crate in xstate-ir restingstate-core xstate-parser xstate-backend-native xstate-actor xstate-codegen xstate-macro restingstate; do
             echo "::group::cargo publish --dry-run -p $crate"
             log="$(mktemp)"
             if cargo publish --dry-run --allow-dirty -p "$crate" 2>&1 | tee "$log"; then
               echo "$crate: dry-run OK"
-            elif grep -q 'no matching package named .xstate-' "$log"; then
+            elif grep -qE 'no matching package named .(xstate|restingstate)-' "$log"; then
               echo "$crate: tolerated — workspace dep not on crates.io yet (known chicken-and-egg)"
             else
               echo "::error::$crate: real publish failure (not the known missing-workspace-dep error)"

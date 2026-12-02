@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use xstate_core::actor_logic::{ActorLogic, ReducerLogic};
+use restingstate_core::actor_logic::{ActorLogic, ReducerLogic};
 
 proptest! {
     #[test]

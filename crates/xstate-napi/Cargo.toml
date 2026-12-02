@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 [dependencies]
 napi = { version = "3", features = ["async"] }
 napi-derive = "3"
-xstate-core = { path = "../xstate-core" }
+restingstate-core = { path = "../restingstate-core" }
 xstate-ir = { path = "../xstate-ir" }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -97,7 +97,7 @@ fn golden_simple_toggle() {
     assert!(n.contains("Serialize"), "missing Serialize derive");
     assert!(n.contains("Deserialize"), "missing Deserialize derive");
     assert!(
-        n.contains("impl :: xstate_core :: Machine"),
+        n.contains("impl :: restingstate_core :: Machine"),
         "missing Machine impl"
     );
     assert!(

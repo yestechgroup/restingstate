@@ -1,8 +1,8 @@
 use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
+use restingstate_core::actor_logic::{ActorLogic, MachineLogic, ReducerLogic};
+use restingstate_core::backend::ActorSystem;
+use restingstate_core::{Interpreter, MockClock};
 use xstate_backend_native::NativeActorSystem;
-use xstate_core::actor_logic::{ActorLogic, MachineLogic, ReducerLogic};
-use xstate_core::backend::ActorSystem;
-use xstate_core::{Interpreter, MockClock};
 use xstate_ir::*;
 
 fn default_state(name: &str) -> StateNode {

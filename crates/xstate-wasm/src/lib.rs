@@ -1,13 +1,13 @@
+use restingstate_core::actions::{ActionImpl, ActionRegistry};
+use restingstate_core::actor_logic::ReducerLogic;
+use restingstate_core::backend::{ActorStatus, ActorSystem as BackendActorSystem};
+use restingstate_core::guards::{GuardImpl, GuardRegistry};
+use restingstate_core::{Interpreter, MachineValidationError, MockClock};
 use serde::ser::Serialize as _;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 use xstate_backend_native::NativeActorSystem;
-use xstate_core::actions::{ActionImpl, ActionRegistry};
-use xstate_core::actor_logic::ReducerLogic;
-use xstate_core::backend::{ActorStatus, ActorSystem as BackendActorSystem};
-use xstate_core::guards::{GuardImpl, GuardRegistry};
-use xstate_core::{Interpreter, MachineValidationError, MockClock};
 use xstate_ir::Machine;
 
 fn machine_error(machine: &Machine) -> Result<(), JsValue> {
@@ -20,7 +20,7 @@ fn machine_error(machine: &Machine) -> Result<(), JsValue> {
 /// Returns `"ok"` on success; the error message explains what is broken.
 #[wasm_bindgen(js_name = validateMachine)]
 pub fn validate_machine(machine_json: &str) -> Result<String, JsValue> {
-    xstate_core::validate_machine_json(machine_json)
+    restingstate_core::validate_machine_json(machine_json)
         .map(|()| "ok".to_string())
         .map_err(|e| JsValue::from_str(&e.to_string()))
 }
@@ -131,7 +131,7 @@ pub fn clear_registry() {
 #[wasm_bindgen]
 pub struct JsMachine {
     interpreter: Interpreter,
-    state: RefCell<xstate_core::StateValue>,
+    state: RefCell<restingstate_core::StateValue>,
     context: RefCell<serde_json::Value>,
 }
 

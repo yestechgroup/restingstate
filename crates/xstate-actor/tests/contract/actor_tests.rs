@@ -1,7 +1,7 @@
+use restingstate_core::Interpreter;
+use restingstate_core::actor_logic::{ActorLogic, ReducerLogic};
+use restingstate_core::clock::MockClock;
 use xstate_actor::ActorSystem;
-use xstate_core::Interpreter;
-use xstate_core::actor_logic::{ActorLogic, ReducerLogic};
-use xstate_core::clock::MockClock;
 use xstate_ir::{ContextSchema, Machine, StateNode, StateType, Transition};
 
 fn toggle_machine() -> Machine {

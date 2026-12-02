@@ -1,4 +1,4 @@
-use xstate_core::Machine as MachineTrait;
+use restingstate_core::Machine as MachineTrait;
 
 use xstate_macro::xstate;
 
