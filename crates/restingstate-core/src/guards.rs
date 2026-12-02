@@ -296,7 +296,7 @@ type TypedGuardFn<C, Ev, E> = Box<dyn Fn(&C, &Ev) -> Result<bool, E> + Send + Sy
 /// ```
 /// use core::fmt;
 ///
-/// use xstate_core::guards::TypedGuard;
+/// use restingstate_core::guards::TypedGuard;
 ///
 /// #[derive(Debug, PartialEq)]
 /// enum AuctionError { NotEligible }

@@ -181,7 +181,7 @@ xstate-wasm (cdylib)
 xstate-backend-native (NativeActorSystem — single-threaded, no tokio)
     │
     ▼
-xstate-core (Interpreter, ActorLogic, GuardRegistry, ActionRegistry)
+restingstate-core (Interpreter, ActorLogic, GuardRegistry, ActionRegistry)
     │
     ▼
 xstate-ir (Machine, StateNode, Transition IR types)

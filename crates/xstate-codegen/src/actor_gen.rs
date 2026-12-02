@@ -87,7 +87,7 @@ pub fn generate_actor_modules(setup: &SetupConfig) -> TokenStream {
             let fn_name = format_ident!("load_{}", to_snake_case(name));
             let todo_msg = format!("Implement actor: {}", name);
             quote! {
-                pub fn #fn_name() -> impl ::xstate_core::ActorLogic {
+                pub fn #fn_name() -> impl ::restingstate_core::ActorLogic {
                     todo!(#todo_msg)
                 }
             }

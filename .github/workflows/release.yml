@@ -115,7 +115,7 @@ jobs:
         run: |
           set -u -o pipefail
           VERSION="${GITHUB_REF_NAME#v}"
-          crates="xstate-ir xstate-core xstate-parser xstate-backend-native xstate-actor xstate-codegen xstate-macro restingstate"
+          crates="xstate-ir restingstate-core xstate-parser xstate-backend-native xstate-actor xstate-codegen xstate-macro restingstate"
           for crate in $crates; do
             echo "::group::$crate — dry-run gate"
             ok=0
@@ -251,7 +251,7 @@ jobs:
             echo "## Artifacts"
             echo
             echo "- npm: \`restingstate@$VERSION\` (tarball attached)"
-            echo "- crates.io: xstate-ir, xstate-core, xstate-parser, xstate-backend-native, xstate-actor, xstate-codegen, xstate-macro, restingstate"
+            echo "- crates.io: xstate-ir, restingstate-core, xstate-parser, xstate-backend-native, xstate-actor, xstate-codegen, xstate-macro, restingstate"
             echo
             echo "WASM binary sizes:"
             echo

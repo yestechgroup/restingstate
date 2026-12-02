@@ -5,7 +5,7 @@
 **Issue:** [#28](https://github.com/yestechgroup/restingstate/issues/28) (part of the dependency-readiness epic, #26).
 
 Every signature and behavior below is verified against source; the golden pins live in
-`crates/xstate-core/tests/contracts.rs` and `crates/xstate-backend-native/tests/contracts.rs`
+`crates/restingstate-core/tests/contracts.rs` and `crates/xstate-backend-native/tests/contracts.rs`
 (each pinned convention names its test).
 
 ## Stable vs beta
@@ -14,7 +14,7 @@ Per the epic's crate split:
 
 | Tier | Crates | Promise |
 |---|---|---|
-| **Public / stable** | `restingstate` (umbrella), `xstate-ir`, `xstate-core`, `xstate-parser`, `xstate-backend-native`, `xstate-actor` | Semver-enforced. Breaking changes require a version bump and a release-notes notice. |
+| **Public / stable** | `restingstate` (umbrella), `xstate-ir`, `restingstate-core`, `xstate-parser`, `xstate-backend-native`, `xstate-actor` | Semver-enforced. Breaking changes require a version bump and a release-notes notice. |
 | **Public / beta** | `xstate-macro`, `xstate-codegen` | Consumable, but scoped to simple flat FSMs (see [runtime-paths.md](runtime-paths.md)). Breaking changes may land in minor releases; they will be called out in release notes. |
 | **Internal** (`publish = false`) | `xstate-wasm`, `xstate-napi`, `xstate-bench`, `rust-runner`, `examples/*`, `xstate-macro-test` | No stability promise. Consume `xstate-wasm` through the `restingstate` npm package instead. |
 
@@ -26,11 +26,11 @@ Per the epic's crate split:
 - **The Interpreter path is the supported runtime.** Codegen/`#[xstate]` is beta and intentionally
   limited; do not build plugins against it ([runtime-paths.md](runtime-paths.md)).
 
-## Rust APIs — `xstate-core`
+## Rust APIs — `restingstate-core`
 
 ### Interpreter
 
-`Interpreter` (`crates/xstate-core/src/interpreter.rs:148`) executes an `xstate-ir` `Machine`:
+`Interpreter` (`crates/restingstate-core/src/interpreter.rs:148`) executes an `xstate-ir` `Machine`:
 compound/parallel/final/history states, `always`, `after` (against a `Clock`), guards, actions,
 `assign`, and event bubbling.
 
@@ -72,11 +72,11 @@ Interpreter::send_with_registry(
 
 `Send` returns the new `StateValue`; `context` is mutated in place (including by `assign`).
 The event object must carry a `"type"` string. `Clock` is `fn now_ms(&self) -> u64`
-(`crates/xstate-core/src/clock.rs:1`) with `MockClock`, `InstantClock` (native), and `WasmClock` implementations.
+(`crates/restingstate-core/src/clock.rs:1`) with `MockClock`, `InstantClock` (native), and `WasmClock` implementations.
 
 ### Delayed transitions (`after`) — exact semantics
 
-Pinned by `crates/xstate-core/tests/after_parity.rs`; fixed in
+Pinned by `crates/restingstate-core/tests/after_parity.rs`; fixed in
 [#34](https://github.com/yestechgroup/restingstate/issues/34) (before the fix, delayed
 transitions could fire eventlessly on the next microstep, ignoring the delay).
 
@@ -116,13 +116,13 @@ poll model — a due deadline is observed on the next `send`.
 ### GuardRegistry / ActionRegistry
 
 ```rust
-// crates/xstate-core/src/guards.rs
+// crates/restingstate-core/src/guards.rs
 GuardImpl::new(name: impl Into<String>,
     f: impl Fn(&serde_json::Value /*context*/, &serde_json::Value /*event*/) -> bool + Send + Sync + 'static)
 GuardRegistry::new() / register(guard) / has(name) / evaluate(name, context, event) -> bool
 guards::and(Vec<GuardImpl>) | guards::or(Vec<GuardImpl>) | guards::not(GuardImpl)   // :68, :77, :86
 
-// crates/xstate-core/src/actions.rs
+// crates/restingstate-core/src/actions.rs
 ActionImpl::new(name: impl Into<String>,
     f: impl Fn(&[serde_json::Value] /*args*/, &serde_json::Value /*event*/, &mut serde_json::Value /*context*/)
         + Send + Sync + 'static)
@@ -140,7 +140,7 @@ registry entries with the same name.
 ### ActorLogic and MachineLogic
 
 ```rust
-// crates/xstate-core/src/actor_logic.rs:36
+// crates/restingstate-core/src/actor_logic.rs:36
 pub trait ActorLogic: Send + Sync {
     fn name(&self) -> &str;
     fn initial_snapshot(&self) -> serde_json::Value;
@@ -170,7 +170,7 @@ MachineLogic::restore_persisted(&self, json: &serde_json::Value)
 
 ### Backend traits
 
-`crates/xstate-core/src/backend.rs` — implemented by both backends:
+`crates/restingstate-core/src/backend.rs` — implemented by both backends:
 
 ```rust
 enum ActorStatus { Running, Stopped, Error, Done }                       // :6
@@ -310,7 +310,7 @@ Op vocabulary (applied in order by `apply_assign_ops`, `interpreter.rs:44`):
 normalized to JSON integers. An `assign` action **without** the envelope falls back to pairwise
 literal assignment: `args = [key1, value1, key2, value2, ...]`. Pins:
 `assign_ops_envelope_in_first_arg_is_applied`, `assign_pairwise_literal_fallback_is_pinned`
-(`crates/xstate-core/tests/contracts.rs`).
+(`crates/restingstate-core/tests/contracts.rs`).
 
 ## Persisted snapshot format
 
@@ -401,8 +401,8 @@ generated with `schemars` from the `xstate-ir` types).
   `machine_ir_schema_json()`. A golden test regenerates the file and fails on drift —
   regenerate with `XSTATE_REGEN_SCHEMA=1 cargo test -p xstate-ir --features schema`
   and commit the result together with the IR change.
-- **Rust validation:** `xstate_core::validate_machine_json(&str) -> Result<(), ValidateError>`
-  (`crates/xstate-core/src/validation.rs`) parses the JSON into `xstate_ir::Machine`
+- **Rust validation:** `restingstate_core::validate_machine_json(&str) -> Result<(), ValidateError>`
+  (`crates/restingstate-core/src/validation.rs`) parses the JSON into `xstate_ir::Machine`
   (`ValidateError::Parse`) and runs the structural checks shared with
   `Interpreter::validate_machine` (`ValidateError::Invalid`): initial resolvability,
   compound initial children, and transition-target existence (dotted targets are
@@ -411,7 +411,7 @@ generated with `schemars` from the `xstate-ir` types).
   (`crates/xstate-wasm/src/lib.rs`) returns `"ok"` or a rejecting error message using
   the same checks.
 - **Sweep:** every hand-crafted compatibility vector's `machine_ir` is asserted to
-  parse and validate (`crates/xstate-core/tests/compat_machine_validation.rs`);
+  parse and validate (`crates/restingstate-core/tests/compat_machine_validation.rs`);
   schema drift is caught by the golden test above.
 
 ## Where the pins live
@@ -421,10 +421,10 @@ generated with `schemars` from the `xstate-ir` types).
 | `done.invoke.{id}` type + `output` payload; `{parent}.{src}` default id | `crates/xstate-backend-native/tests/contracts.rs` |
 | `error.platform.{id}` type + `error` payload | `crates/xstate-backend-native/tests/contracts.rs` |
 | `xstate.send_to` / `xstate.send_parent` / `xstate.spawn` arg positions | `crates/xstate-backend-native/tests/contracts.rs` |
-| `$assign_ops` envelope + op vocabulary; pairwise fallback | `crates/xstate-core/tests/contracts.rs`, `crates/xstate-parser/tests/parser_tests.rs` |
-| Persisted snapshot key set, `version: 1`, legacy restore, rejection rules | `crates/xstate-core/tests/contracts.rs`, `crates/xstate-core/tests/persistence_tests.rs` |
-| Guard/action closure shapes; missing-guard→allow / missing-action→noop | `crates/xstate-core/tests/contracts.rs` |
-| Machine-IR JSON Schema golden; validate_machine / wasm `validateMachine` | `crates/xstate-ir/tests/schema_golden.rs`, `crates/xstate-core/tests/validation_tests.rs`, `crates/xstate-wasm/tests/validate.rs` |
+| `$assign_ops` envelope + op vocabulary; pairwise fallback | `crates/restingstate-core/tests/contracts.rs`, `crates/xstate-parser/tests/parser_tests.rs` |
+| Persisted snapshot key set, `version: 1`, legacy restore, rejection rules | `crates/restingstate-core/tests/contracts.rs`, `crates/restingstate-core/tests/persistence_tests.rs` |
+| Guard/action closure shapes; missing-guard→allow / missing-action→noop | `crates/restingstate-core/tests/contracts.rs` |
+| Machine-IR JSON Schema golden; validate_machine / wasm `validateMachine` | `crates/xstate-ir/tests/schema_golden.rs`, `crates/restingstate-core/tests/validation_tests.rs`, `crates/xstate-wasm/tests/validate.rs` |
 | wasm status strings / JS API | `crates/xstate-wasm/tests/` |
 
 A change to any pinned string, payload key, or snapshot key set must fail these tests before it

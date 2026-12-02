@@ -1,7 +1,7 @@
 use napi_derive::napi;
+use restingstate_core::clock::InstantClock;
+use restingstate_core::{Interpreter, StateValue};
 use std::cell::RefCell;
-use xstate_core::clock::InstantClock;
-use xstate_core::{Interpreter, StateValue};
 use xstate_ir::Machine;
 
 #[napi]

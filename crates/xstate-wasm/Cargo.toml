@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-xstate-core = { path = "../xstate-core", default-features = false }
+restingstate-core = { path = "../restingstate-core", default-features = false }
 xstate-ir = { path = "../xstate-ir" }
 xstate-backend-native = { path = "../xstate-backend-native", default-features = false }
 wasm-bindgen = "0.2"

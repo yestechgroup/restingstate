@@ -8,7 +8,7 @@ use std::path::PathBuf;
 /// typed enums and a context struct. Guards, actions, `after` delays, history,
 /// compound/parallel states, and invoke are parsed but **not enforced at runtime**.
 /// For full XState semantics, run the machine IR through the `Interpreter`
-/// (`xstate-core`) instead — see `docs/runtime-paths.md`.
+/// (`restingstate-core`) instead — see `docs/runtime-paths.md`.
 #[proc_macro]
 #[proc_macro_error]
 pub fn xstate(input: TokenStream) -> TokenStream {

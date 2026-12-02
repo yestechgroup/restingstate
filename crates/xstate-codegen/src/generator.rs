@@ -167,7 +167,7 @@ fn generate_machine_impl(machine: &Machine) -> Result<TokenStream, CodegenError>
     Ok(quote! {
         pub struct MachineImpl;
 
-        impl ::xstate_core::Machine for MachineImpl {
+        impl ::restingstate_core::Machine for MachineImpl {
             type State = State;
             type Event = Event;
             type EventPayload = EventPayload;
@@ -366,7 +366,7 @@ mod tests {
         assert!(compact.contains("pubenumState{"));
         assert!(compact.contains("pubenumEvent{"));
         assert!(compact.contains("pubstructMachineImpl;"));
-        assert!(compact.contains("impl::xstate_core::MachineforMachineImpl"));
+        assert!(compact.contains("impl::restingstate_core::MachineforMachineImpl"));
         assert!(compact.contains("(State::Inactive,Event::Toggle)=>State::Active"));
         assert!(compact.contains("(State::Active,Event::Toggle)=>State::Inactive"));
         assert!(output.contains("type EventPayload = :: serde_json :: Value"));
@@ -486,7 +486,7 @@ mod tests {
 
         assert!(output.contains("pub struct Context"));
         let compact = output.replace(' ', "");
-        assert!(compact.contains("impl::xstate_core::MachineforMachineImpl"));
+        assert!(compact.contains("impl::restingstate_core::MachineforMachineImpl"));
     }
 
     #[test]

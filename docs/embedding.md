@@ -13,7 +13,7 @@ below use only Interpreter-path APIs.
 
 | Mode | Artifact | Good for |
 |---|---|---|
-| **A: Rust** | `xstate-core` + `xstate-parser` + `xstate-backend-native` via Cargo git tag | Native Rust hosts, embedded/edge targets |
+| **A: Rust** | `restingstate-core` + `xstate-parser` + `xstate-backend-native` via Cargo git tag | Native Rust hosts, embedded/edge targets |
 | **B: JS/WASM** | `restingstate` npm package (or the wasm pkg from Release assets) | Node and browser hosts, JS/TS apps |
 
 ---
@@ -27,7 +27,7 @@ below use only Interpreter-path APIs.
 # Umbrella crate — one dependency, full public surface (prelude included):
 restingstate          = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
 # …or the individual crates directly:
-xstate-core           = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
+restingstate-core           = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
 xstate-ir             = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
 xstate-parser         = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
 xstate-backend-native = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
@@ -37,10 +37,10 @@ xstate-backend-native = { git = "https://github.com/yestechgroup/restingstate", 
   [contracts.md](contracts.md)). Tags `vX.Y.Z` are cut per the workspace version.
 - **Feature-flag rule for WASM targets:** the `async` default feature pulls tokio.
   When compiling for `wasm32-unknown-unknown`, disable it:
-  `xstate-core = { ..., default-features = false }` (and likewise
+  `restingstate-core = { ..., default-features = false }` (and likewise
   `xstate-backend-native = { ..., default-features = false }`). The native backend
   is synchronous and needs no tokio; CI asserts this exact combination
-  (`cargo build -p xstate-core --no-default-features --target wasm32-unknown-unknown`).
+  (`cargo build -p restingstate-core --no-default-features --target wasm32-unknown-unknown`).
 
 ### End-to-end walkthrough
 
@@ -62,7 +62,7 @@ and treat failures as host errors:
 
 ```rust
 let machine_json = serde_json::to_string(&machine)?;
-xstate_core::validate_machine_json(&machine_json)?;   // Err on structurally broken IR
+restingstate_core::validate_machine_json(&machine_json)?;   // Err on structurally broken IR
 ```
 
 **3. Build an `Interpreter` with `GuardRegistry`/`ActionRegistry`** — guards are

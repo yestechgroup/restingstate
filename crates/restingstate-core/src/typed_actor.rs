@@ -9,8 +9,8 @@
 //! without giving up its types at the core.
 //!
 //! ```
-//! use xstate_core::typed_actor::{JsonTypedAdapter, TypedActorLogic};
-//! use xstate_core::ActorLogic;
+//! use restingstate_core::typed_actor::{JsonTypedAdapter, TypedActorLogic};
+//! use restingstate_core::ActorLogic;
 //! use serde::{Deserialize, Serialize};
 //!
 //! #[derive(Clone, Serialize, Deserialize, PartialEq)]

@@ -8,10 +8,12 @@ use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use restingstate_core::backend::{ActorHandle, ActorStatus};
+use restingstate_core::{
+    ActionImpl, ActionRegistry, GuardImpl, GuardRegistry, Interpreter, MockClock,
+};
 use serde_json::json;
 use xstate_backend_native::NativeActorSystem;
-use xstate_core::backend::{ActorHandle, ActorStatus};
-use xstate_core::{ActionImpl, ActionRegistry, GuardImpl, GuardRegistry, Interpreter, MockClock};
 use xstate_ir::Machine;
 
 const WALLET_TS: &str = r#"
@@ -82,13 +84,13 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 
     // Validate gate: machine-IR JSON is the interchange format (docs/contracts.md).
     let machine_json = serde_json::to_string(&machine)?;
-    xstate_core::validate_machine_json(&machine_json)?;
+    restingstate_core::validate_machine_json(&machine_json)?;
     let machine: Machine = serde_json::from_str(&machine_json)?;
     let broken = json!({
         "id": "broken", "initial": "nope", "context": {"fields": []},
         "states": [{"name": "only", "type": "atomic", "transitions": []}],
     });
-    assert!(xstate_core::validate_machine_json(&broken.to_string()).is_err());
+    assert!(restingstate_core::validate_machine_json(&broken.to_string()).is_err());
 
     // Interpret with GuardRegistry / ActionRegistry.
     let interpreter = Interpreter::new(machine.clone());
@@ -195,8 +197,8 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     // Actor system: invoke parent/child with done-event forwarding.
     let runner = xstate_parser::parse(RUNNER_TS)?;
     let job = xstate_parser::parse(JOB_TS)?;
-    xstate_core::validate_machine_json(&serde_json::to_string(&runner)?)?;
-    xstate_core::validate_machine_json(&serde_json::to_string(&job)?)?;
+    restingstate_core::validate_machine_json(&serde_json::to_string(&runner)?)?;
+    restingstate_core::validate_machine_json(&serde_json::to_string(&job)?)?;
 
     let system = NativeActorSystem::new();
     system.register_machine("job", job);

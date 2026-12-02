@@ -174,7 +174,7 @@ fn duplicate_transition_events_deserialize() {
 #[test]
 fn malformed_assign_ops_deserialize_without_panic() {
     // $assign_ops is opaque JSON at the IR layer; the interpreter must also
-    // handle these without panicking (covered in xstate-core tests) (#29).
+    // handle these without panicking (covered in restingstate-core tests) (#29).
     for ops in [
         serde_json::json!({ "$assign_ops": "not-an-array" }),
         serde_json::json!({ "$assign_ops": [{ "op": "teleport", "field": "count" }] }),

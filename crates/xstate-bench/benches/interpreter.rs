@@ -1,5 +1,5 @@
 use criterion::{Criterion, criterion_group, criterion_main};
-use xstate_core::{Interpreter, MockClock};
+use restingstate_core::{Interpreter, MockClock};
 use xstate_ir::*;
 
 fn default_state(name: &str) -> StateNode {

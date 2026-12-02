@@ -2,8 +2,8 @@
 //!
 //! Every hand-crafted compatibility vector's `machine_ir` must parse into
 //! `xstate_ir::Machine` and pass structural validation.
+use restingstate_core::validate_machine_json;
 use std::path::{Path, PathBuf};
-use xstate_core::validate_machine_json;
 
 fn collect_json_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).expect("compat machines dir exists") {

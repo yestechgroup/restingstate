@@ -1,5 +1,5 @@
 //! `validate_machine_json` + extended structural validation — issue #30.
-use xstate_core::{ValidateError, validate_machine_json, validate_machine_structure};
+use restingstate_core::{ValidateError, validate_machine_json, validate_machine_structure};
 use xstate_ir::Machine;
 
 const TOGGLE: &str = r#"{
@@ -157,6 +157,6 @@ fn interpreter_validate_machine_shares_the_same_checks() {
     // Delegation contract: Interpreter::validate_machine and the free fn must agree.
     let mut broken = valid_machine();
     broken.states[0].transitions[0].target = Some("ghost".into());
-    assert!(xstate_core::Interpreter::validate_machine(&broken).is_err());
+    assert!(restingstate_core::Interpreter::validate_machine(&broken).is_err());
     assert!(validate_machine_structure(&broken).is_err());
 }

@@ -36,7 +36,7 @@ Rules that have actually bitten:
 - Doc examples are tests. Any `///` example must import what it uses and
   must not warn under rustdoc `-D warnings`.
 - When touching anything behind feature gates, also build the gated
-  variants locally: `cargo build -p xstate-core --no-default-features` and
+  variants locally: `cargo build -p restingstate-core --no-default-features` and
   `--target wasm32-unknown-unknown` (the wasm jobs only run after
   build-and-test is green, so a failure there wastes a full CI round trip).
 
@@ -47,16 +47,16 @@ Rules that have actually bitten:
 | Crate | Purpose | Depends On |
 |-------|---------|------------|
 | `xstate-ir` | Language-neutral XState intermediate representation | — |
-| `xstate-core` | Pure Rust runtime (Machine trait, Snapshot, StateValue, Interpreter, ActorLogic, backend traits) | `xstate-ir` |
+| `restingstate-core` | Pure Rust runtime (Machine trait, Snapshot, StateValue, Interpreter, ActorLogic, backend traits) | `xstate-ir` |
 | `xstate-parser` | OXC-based TypeScript parser, extracts XState AST → IR | `xstate-ir` |
 | `xstate-codegen` | `quote`/`syn` Rust code generator (IR → Rust source) | `xstate-ir` |
 | `xstate-macro` | `#[xstate("path.ts")]` proc macro | `xstate-ir`, `xstate-parser`, `xstate-codegen` |
-| `xstate-napi` | Node.js native bindings | `xstate-core` |
+| `xstate-napi` | Node.js native bindings | `restingstate-core` |
 | `restingstate` (workspace root) | Umbrella crate: re-exports the public crates (`prelude` included) — the one-name dependency for downstreams | all public crates |
-| `xstate-actor` | Async actor system (Tokio, spawn, send_to, send_parent) | `xstate-core`, `tokio` |
-| `xstate-backend-native` | Single-threaded WASM-compatible actor system | `xstate-core` |
-| `xstate-wasm` | WASM bindings (JsMachine, JsActorSystem, JS guard/action callbacks) | `xstate-core`, `xstate-backend-native`, `wasm-bindgen` |
-| `xstate-bench` | Criterion benchmarks for Interpreter and NativeActorSystem | `xstate-core`, `xstate-backend-native`, `criterion` |
+| `xstate-actor` | Async actor system (Tokio, spawn, send_to, send_parent) | `restingstate-core`, `tokio` |
+| `xstate-backend-native` | Single-threaded WASM-compatible actor system | `restingstate-core` |
+| `xstate-wasm` | WASM bindings (JsMachine, JsActorSystem, JS guard/action callbacks) | `restingstate-core`, `xstate-backend-native`, `wasm-bindgen` |
+| `xstate-bench` | Criterion benchmarks for Interpreter and NativeActorSystem | `restingstate-core`, `xstate-backend-native`, `criterion` |
 
 ---
 
@@ -78,14 +78,14 @@ Validation             — Unreachable states, dead ends, non-determinism, cycle
 xstate-codegen         — Generate Rust enums, structs, match-based transition fn
     │
     ▼
-xstate-core            — Pure Rust runtime (no TS/JS dependency)
+restingstate-core            — Pure Rust runtime (no TS/JS dependency)
     │
     ├── native (xstate-actor, Tokio-based)
     ├── WASM (xstate-backend-native, synchronous)
     └── NAPI-RS (xstate-napi)
 ```
 
-**Two runtime paths:** the Interpreter (`xstate-core`) is the supported runtime for advanced
+**Two runtime paths:** the Interpreter (`restingstate-core`) is the supported runtime for advanced
 semantics and plugin work; codegen / `xstate!` targets simple flat FSMs only — see
 [docs/runtime-paths.md](docs/runtime-paths.md).
 
@@ -197,7 +197,7 @@ Implementations: `MachineLogic` (wraps Interpreter), `ReducerLogic` (pure reduce
 
 ### Backend Traits
 
-Two backend-agnostic traits in `xstate-core::backend`:
+Two backend-agnostic traits in `restingstate-core::backend`:
 
 - `ActorSystem` — spawn, send_to, stop, snapshot, status, len, is_empty
 - `ActorHandle` — send, stop, snapshot, status
@@ -472,7 +472,7 @@ impl Machine for MachineImpl {
 ### Testing
 
 - Golden-file tests assert exact generated output for known IR inputs
-- Compile tests verify generated code compiles and runs correctly against xstate-core
+- Compile tests verify generated code compiles and runs correctly against restingstate-core
 
 ---
 

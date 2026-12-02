@@ -2,12 +2,12 @@
 
 use std::sync::{Arc, Mutex};
 
+use restingstate_core::ActionImpl;
+use restingstate_core::actions::ActionRegistry;
+use restingstate_core::actor_logic::PromiseLogic;
+use restingstate_core::backend::{ActorHandle, ActorStatus, ActorSystem};
+use restingstate_core::guards::GuardRegistry;
 use xstate_backend_native::NativeActorSystem;
-use xstate_core::ActionImpl;
-use xstate_core::actions::ActionRegistry;
-use xstate_core::actor_logic::PromiseLogic;
-use xstate_core::backend::{ActorHandle, ActorStatus, ActorSystem};
-use xstate_core::guards::GuardRegistry;
 use xstate_ir::{
     Action, ContextField, ContextSchema, InvokeConfig, Machine, StateNode, StateType, Transition,
 };
