@@ -13,9 +13,9 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       - name: Format check
         run: cargo fmt --all -- --check
@@ -33,11 +33,11 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          targets: wasm32-unknown-unknown
+          target: wasm32-unknown-unknown
 
       - name: Build xstate-wasm for WASM
         run: cargo build -p xstate-wasm --target wasm32-unknown-unknown --release
@@ -52,18 +52,18 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # xstate-vendor submodule supplies the upstream test sources the
           # extractor consumes; without it the extraction step has nothing
           # to run and fails.
           submodules: recursive
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Install JS deps (root)
         # ts-runner.mjs imports xstate as a bare specifier; Node resolves it by
@@ -124,7 +124,7 @@ jobs:
 
   # Runs the 13 wasm-bindgen tests (wasm-build above only *builds* the wasm crates).
   # The wasm-bindgen-cli version MUST exactly match the wasm-bindgen crate in
-  # Cargo.lock (0.2.127; wasm-bindgen-test 0.3.77 is its 0.3.x pair) or the test
+  # Cargo.lock (0.2.130; wasm-bindgen-test 0.3.80 is its 0.3.x pair) or the test
   # runner aborts with a version-mismatch error. Derived via:
   #   grep -A1 'name = "wasm-bindgen"' Cargo.lock
   # Node provides the JS runtime the wasm-bindgen-test-runner drives.
@@ -132,23 +132,23 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          targets: wasm32-unknown-unknown
+          target: wasm32-unknown-unknown
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
 
       # jetli/wasm-bindgen-action downloads the prebuilt cli (seconds) instead of
       # `cargo install wasm-bindgen-cli` (minutes); both land wasm-bindgen and
       # wasm-bindgen-test-runner on PATH.
-      - name: Install wasm-bindgen-cli 0.2.127 (matching Cargo.lock)
+      - name: Install wasm-bindgen-cli 0.2.130 (matching Cargo.lock)
         uses: jetli/wasm-bindgen-action@v0.2.0
         with:
-          version: '0.2.127'
+          version: '0.2.130'
 
       - name: Run wasm-bindgen tests
         run: CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test -p xstate-wasm --target wasm32-unknown-unknown
@@ -163,25 +163,27 @@ jobs:
           wasm-bindgen --target nodejs --out-dir examples/js-embed/pkg --out-name xstate_wasm target/wasm32-unknown-unknown/release/xstate_wasm.wasm
           node examples/js-embed/demo.mjs
 
-  # MSRV floor check. workspace.package rust-version = "1.97" (rust-toolchain.toml
-  # pins 1.97.1 for everyone else). Setting the `toolchain` input makes
-  # setup-rust-toolchain ignore the toolchain file, and its default
-  # `override: true` runs `rustup override set 1.97`, which wins over the file for
-  # every cargo call in this job — so the floor (latest 1.97.x) is what actually runs.
-  # `rustflags: ""` clears the action's default RUSTFLAGS=-D warnings: this is a
+  # MSRV floor check. workspace.package rust-version = "1.98" (raised from 1.97
+  # because oxc 0.161 requires 1.98; rust-toolchain.toml pins 1.100.1 for everyone
+  # else). Setting the `toolchain` input makes setup-rust-toolchain ignore the
+  # toolchain file, and its default `override: true` runs `rustup override set 1.98`,
+  # which wins over the file for every cargo call in this job — so the floor
+  # (latest 1.98.x) is what actually runs.
+  # `build-warnings: allow` overrides the action's default build.warnings=deny
+  # (v2 enforces warnings via CARGO_BUILD_WARNINGS, not RUSTFLAGS): this is a
   # plain compile check, warnings are the stable-toolchain job's business.
   msrv:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          toolchain: "1.97"
-          rustflags: ""
+          toolchain: "1.98"
+          build-warnings: allow
 
-      - name: cargo check on MSRV (1.97)
+      - name: cargo check on MSRV (1.98)
         run: cargo check --workspace
 
   # Public-API semver guard. Compares HEAD against the latest `v*` tag reachable
@@ -195,11 +197,11 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       - name: Find latest v* tag as baseline
         id: baseline
@@ -227,9 +229,9 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       - name: Build docs with warnings denied
         env:
@@ -248,9 +250,9 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
 
       - name: Dry-run publish each publishable crate
         # pipefail so the `if` sees cargo's exit status, not tee's.

@@ -10,7 +10,7 @@ and JS `registerGuard`/`registerAction` callbacks that receive **real JS objects
 ## Build the wasm package
 
 `wasm-pack` is not required. The `wasm-bindgen` CLI version **must match** the
-`wasm-bindgen` crate in `Cargo.lock` (currently `0.2.127`, checked with
+`wasm-bindgen` crate in `Cargo.lock` (currently `0.2.130`, checked with
 `wasm-bindgen --version`):
 
 ```bash

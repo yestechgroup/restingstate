@@ -17,7 +17,7 @@ pub fn parse(source: &str) -> Result<Machine, ParseError> {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, source, SourceType::ts()).parse();
 
-    if !ret.errors.is_empty() {
+    if ret.diagnostics.has_errors() {
         return Err(ParseError::OxcParse);
     }
 
@@ -31,7 +31,7 @@ pub fn parse_all(source: &str) -> Result<Vec<Machine>, ParseError> {
     let allocator = Allocator::default();
     let ret = Parser::new(&allocator, source, SourceType::ts()).parse();
 
-    if !ret.errors.is_empty() {
+    if ret.diagnostics.has_errors() {
         return Err(ParseError::OxcParse);
     }
 
@@ -151,10 +151,8 @@ fn collect_from_statement<'a>(
             }
         }
         // `export const x = createMachine({...})`
-        Statement::ExportNamedDeclaration(export) => {
-            if let Some(decl) = &export.declaration {
-                collect_from_declaration(decl, machines)?;
-            }
+        Statement::ExportDeclaration(export) => {
+            collect_from_declaration(&export.declaration, machines)?;
         }
         // `export default createMachine({...})`
         Statement::ExportDefaultDeclaration(export) => {
@@ -242,9 +240,13 @@ fn collect_from_expression<'a>(
             collect_from_expression(&paren.expression, machines)
         }
         // `() => { const m = createMachine({...}); }`
-        Expression::ArrowFunctionExpression(arrow) => {
-            collect_from_function_body(&arrow.body, machines)
-        }
+        Expression::ArrowFunctionExpression(arrow) => match &arrow.body {
+            ArrowFunctionBody::FunctionBody(body) => collect_from_function_body(body, machines),
+            body => match body.as_expression() {
+                Some(expr) => collect_from_expression(expr, machines),
+                None => Ok(()),
+            },
+        },
         // `function () { const m = createMachine({...}); }`
         Expression::FunctionExpression(func) => {
             if let Some(body) = &func.body {
@@ -451,13 +453,7 @@ fn find_create_machine_in_stmt<'a>(stmt: &'a Statement<'a>) -> SearchResult<'a> 
         }
 
         // `export const x = createMachine({...})`
-        Statement::ExportNamedDeclaration(end) => {
-            if let Some(declaration) = &end.declaration {
-                find_create_machine_in_declaration(declaration)
-            } else {
-                SearchResult::NotFound
-            }
-        }
+        Statement::ExportDeclaration(ed) => find_create_machine_in_declaration(&ed.declaration),
 
         // `export default createMachine({...})`
         Statement::ExportDefaultDeclaration(edd) => {
@@ -775,7 +771,7 @@ fn extract_delays_from_setup(setup_config: &ObjectExpression) -> HashMap<String,
 
 fn extract_string(expr: &Expression) -> Option<String> {
     match expr {
-        Expression::StringLiteral(s) => Some(s.value.to_string()),
+        Expression::StringLiteral(s) => Some(s.value.display().to_string()),
         Expression::TemplateLiteral(t) => t.quasis.first().map(|q| q.value.raw.to_string()),
         _ => None,
     }
@@ -817,7 +813,9 @@ fn require_string_prop(
 /// be rejected rather than silently nulled.
 fn extract_literal_json(expr: &Expression, what: &str) -> Result<serde_json::Value, ParseError> {
     match expr {
-        Expression::StringLiteral(s) => Ok(serde_json::Value::String(s.value.to_string())),
+        Expression::StringLiteral(s) => {
+            Ok(serde_json::Value::String(s.value.display().to_string()))
+        }
         Expression::NumericLiteral(n) => {
             // Keep the existing integral-vs-float serialization semantics.
             let val = n.value;
@@ -949,7 +947,7 @@ fn extract_string_action_list(
             )));
         };
         match expr {
-            Expression::StringLiteral(s) => out.push(s.value.to_string()),
+            Expression::StringLiteral(s) => out.push(s.value.display().to_string()),
             Expression::CallExpression(call) if is_assign_call(call) => {
                 out.push("assign".to_string())
             }
@@ -967,15 +965,16 @@ pub(crate) fn property_key_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str>
     if let PropertyKey::StaticIdentifier(id) = key {
         return Some(id.name.as_ref());
     }
-    if let PropertyKey::StringLiteral(s) = key {
-        return Some(s.value.as_ref());
+    // oxc >= 0.15x splits literal keys into `Static*` variants (`{ "a": 1 }`)
+    // and inherited `Expression` variants (computed `{ ["a"]: 1 }`). Both
+    // spellings name the same property, so both are accepted, as before.
+    match key {
+        PropertyKey::StaticStringLiteral(s) => s.value.as_str(),
+        PropertyKey::StringLiteral(s) => s.value.as_str(),
+        PropertyKey::StaticNumericLiteral(n) => n.raw.as_ref().map(|raw| raw.as_ref()),
+        PropertyKey::NumericLiteral(n) => n.raw.as_ref().map(|raw| raw.as_ref()),
+        _ => None,
     }
-    if let PropertyKey::NumericLiteral(n) = key
-        && let Some(ref raw) = n.raw
-    {
-        return Some(raw.as_ref());
-    }
-    None
 }
 
 /// Extension method to get the value expression of an object property by name.
@@ -1039,7 +1038,7 @@ pub(crate) fn expr_to_type_and_value(expr: &Expression) -> (String, serde_json::
     match expr {
         Expression::StringLiteral(s) => (
             "string".into(),
-            serde_json::Value::String(s.value.to_string()),
+            serde_json::Value::String(s.value.display().to_string()),
         ),
         Expression::NumericLiteral(n) => {
             let val = n.value;
@@ -1199,7 +1198,7 @@ fn extract_state_node(
             match expr {
                 Expression::StringLiteral(s) => Ok(vec![Transition {
                     event: String::new(),
-                    target: Some(s.value.to_string()),
+                    target: Some(s.value.display().to_string()),
                     targets: vec![],
                     guard: None,
                     actions: vec![],
@@ -1217,7 +1216,7 @@ fn extract_state_node(
                                 Expression::StringLiteral(s) => {
                                     transitions.push(Transition {
                                         event: String::new(),
-                                        target: Some(s.value.to_string()),
+                                        target: Some(s.value.display().to_string()),
                                         targets: vec![],
                                         guard: None,
                                         actions: vec![],
@@ -1467,7 +1466,7 @@ fn extract_always_transitions(arr: &ArrayExpression) -> Result<Vec<Transition>, 
                 Expression::StringLiteral(s) => {
                     transitions.push(Transition {
                         event: String::new(),
-                        target: Some(s.value.to_string()),
+                        target: Some(s.value.display().to_string()),
                         guard: None,
                         delay_ms: None,
                         targets: vec![],
@@ -1547,7 +1546,7 @@ fn extract_invoke_config(invoke_obj: &ObjectExpression) -> Result<InvokeConfig, 
             match v {
                 Expression::StringLiteral(s) => Ok(vec![Transition {
                     event: format!("done.invoke.{}", id.as_deref().unwrap_or(&src)),
-                    target: Some(s.value.to_string()),
+                    target: Some(s.value.display().to_string()),
                     guard: None,
                     actions: vec![],
                     description: None,
@@ -1573,7 +1572,7 @@ fn extract_invoke_config(invoke_obj: &ObjectExpression) -> Result<InvokeConfig, 
             match v {
                 Expression::StringLiteral(s) => Ok(vec![Transition {
                     event: format!("error.platform.{}", id.as_deref().unwrap_or(&src)),
-                    target: Some(s.value.to_string()),
+                    target: Some(s.value.display().to_string()),
                     guard: None,
                     actions: vec![],
                     description: None,
@@ -1647,7 +1646,7 @@ fn extract_guard_expr(expr: &Expression) -> Result<Option<Guard>, ParseError> {
 fn extract_actions_expr(expr: &Expression) -> Result<Vec<Action>, ParseError> {
     match expr {
         Expression::StringLiteral(s) => Ok(vec![Action {
-            name: s.value.to_string(),
+            name: s.value.display().to_string(),
             args: vec![],
         }]),
         Expression::ArrayExpression(arr) => {
@@ -1676,7 +1675,7 @@ fn extract_action_from_element(elem: &ArrayExpressionElement) -> Result<Action, 
     };
     match expr {
         Expression::StringLiteral(s) => Ok(Action {
-            name: s.value.to_string(),
+            name: s.value.display().to_string(),
             args: vec![],
         }),
         Expression::ObjectExpression(obj) => {

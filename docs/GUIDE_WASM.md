@@ -140,7 +140,7 @@ machine.send(JSON.stringify({ type: "SUBMIT" }));
 
 ### Prerequisites
 
-- Rust 1.97+ with `wasm32-unknown-unknown` target
+- Rust 1.98+ with `wasm32-unknown-unknown` target
 - `wasm-pack` (for npm packaging)
 
 ```bash
