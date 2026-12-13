@@ -1,8 +1,8 @@
 # restingstate: A Rust Statechart Compiler and Runtime
 
-| Status | Crate | Crate |
-|--------|-------|-------|
-| 350+ tests pass | 25 hand-crafted + 31 faithfulness-guarded extracted compatibility vectors | `.ts` → parser → IR → codegen → native / WASM / NAPI |
+| Tests | Compatibility | Pipeline |
+|-------|---------------|----------|
+| 400+ tests pass | 26 hand-crafted vectors + extracted vectors generated in CI from the xstate.js test suite | `.ts` → parser → IR → Interpreter / codegen → native / WASM / NAPI |
 
 ## 1. Project Overview
 
@@ -13,10 +13,14 @@ The core philosophy is to treat the **XState machine AST** as the true source la
 ### Core Objectives
 
 - **Declarative Source:** Use TypeScript/XState definitions as the portable, canonical design artifact.
-- **Pure Rust Runtime:** Generate strongly typed Rust enums, structs, and `match` statements. The runtime knows nothing about TypeScript or JavaScript.
-- **Portability:** Support Native, WebAssembly (WASM), and embedded execution targets.
+- **Pure Rust Runtime:** The runtime knows nothing about TypeScript or JavaScript.
+- **Portability:** Support Native, WebAssembly (WASM), and Node.js (NAPI) execution targets.
 - **Interoperability:** Full serialization/deserialization support for persistence, snapshots, and WASM messaging.
-- **Compile-Time Safety:** Leverage Rust's macro system to catch missing states, invalid transitions, and unknown actions at compile time rather than runtime.
+- **Compile-Time Safety (codegen path):** For simple flat machines, generate strongly typed Rust enums, structs, and `match` statements so missing states and invalid transitions are caught at compile time.
+
+> **Two runtime paths.** The **Interpreter** (`restingstate-core`) is the supported runtime and implements the full conformance profile below (compound, parallel, history, `always`, `after`, invoke, persistence). The **codegen / `xstate!` macro** path emits a flat `(State, Event) -> State` match and targets simple flat FSMs only — no guards, actions, nesting, or delays. See [docs/runtime-paths.md](docs/runtime-paths.md).
+
+> **Crate naming.** The core runtime crate was renamed from `xstate-core` to `restingstate-core`; the other crates keep their `xstate-*` names for now. Most downstreams should depend on the umbrella crate `restingstate`, which re-exports everything.
 
 ---
 
@@ -42,7 +46,7 @@ Validation             — Unreachable states, dead ends, non-determinism, cycle
 xstate-codegen         — Generate Rust enums, structs, match-based transition fn
     │
     ▼
-restingstate-core            — Pure Rust runtime (no TS/JS dependency)
+restingstate-core      — Pure Rust runtime (no TS/JS dependency)
     │
     ├── native (xstate-actor, Tokio-based)
     ├── WASM (xstate-backend-native, synchronous)
@@ -82,9 +86,9 @@ crates/
 
 ## 3. Usage
 
-### A. Proc Macro (compile-time)
+### A. Proc Macro (compile-time, flat FSMs only)
 
-The proc macro parses a TypeScript XState file at compile time, generates typed Rust enums/structs, and implements the `Machine` trait — all statically checked.
+The proc macro parses a TypeScript XState file at compile time, generates typed Rust enums/structs, and implements the `Machine` trait — all statically checked. It supports flat machines only (no guards, actions, nesting, or delayed transitions); use the Interpreter for anything else.
 
 ```rust
 use xstate_macro::xstate;
@@ -106,22 +110,35 @@ let new_state = machine.transition(&state, &Event::Toggle, &mut ctx);
 
 ### B. Dynamic Interpretation (runtime)
 
-Load a machine definition from JSON at runtime and step through it with the `Interpreter`. This path supports guards and actions supplied as closures.
+Load a machine definition from JSON at runtime and step through it with the `Interpreter`. Guards and actions are supplied by the host through `GuardRegistry` / `ActionRegistry` (a missing guard allows, a missing action is a no-op — see [docs/contracts.md](docs/contracts.md)).
 
 ```rust
-use restingstate_core::Interpreter;
+use restingstate_core::{ActionImpl, ActionRegistry, GuardImpl, GuardRegistry, Interpreter, MockClock};
+use serde_json::json;
 use xstate_ir::Machine;
 
 let machine: Machine = serde_json::from_str(&json)?;
 let interpreter = Interpreter::new(machine);
+
+let mut guards = GuardRegistry::new();
+guards.register(GuardImpl::new("canSpend", |ctx, event| {
+    ctx["balance"].as_i64().unwrap_or(0) >= event["cost"].as_i64().unwrap_or(i64::MAX)
+}));
+let mut actions = ActionRegistry::new();
+actions.register(ActionImpl::new("recordSpend", |_args, event, ctx| {
+    let spent = ctx["spent"].as_i64().unwrap_or(0);
+    ctx["spent"] = json!(spent + event["cost"].as_i64().unwrap_or(0));
+}));
+
+let clock = MockClock::new(0);
 let state = interpreter.initial_state();
 let mut ctx = interpreter.initial_context();
-
-let guard = |_: &str, _: &serde_json::Value, _: &serde_json::Value| true;
-let mut action_fn = |_: &str, _: &[serde_json::Value], _: &serde_json::Value| {};
-
-let new_state = interpreter.send(&state, &event, &mut ctx, &guard, &mut action_fn, &clock);
+let next = interpreter.send_with_registry(
+    &state, &json!({"type": "SPEND", "cost": 25}), &mut ctx, &guards, &actions, &clock,
+); // Some(new StateValue), or None when no transition matched
 ```
+
+`Interpreter::send` accepts raw closures instead of registries, and `persisted_snapshot` / `restore_persisted` handle persistence. The full walkthrough is in [docs/embedding.md](docs/embedding.md).
 
 ### C. NAPI-RS (Node.js)
 
@@ -202,7 +219,7 @@ All 0.1, 0.2, and 0.3 conformance targets are complete. See [docs/CONFORMANCE.md
 
 The compatibility harness runs JSON test vectors through both the XState v5 JavaScript runtime and our Rust runtime, then diffs the resulting snapshots to verify behavioral equivalence.
 
-Test vectors live in `tests/compatibility/machines/` organized by category:
+26 hand-crafted test vectors live in `tests/compatibility/machines/`, organized by category:
 
 - `simple/` — atomic state machines (toggle, traffic-light)
 - `compound/` — nested/compound state machines (form)
@@ -211,6 +228,7 @@ Test vectors live in `tests/compatibility/machines/` organized by category:
 - `final/` — final states (simple, compound, parallel)
 - `initial/` — initial state resolution (deep, parallel, compound)
 - `actions/` — entry/exit/transition actions (entry-exit, nested, reenter)
+- `assign/` — `assign` context updates
 - `always/` — eventless (always) transitions
 - `after/` — delayed transitions
 - `history/` — history states
@@ -238,7 +256,7 @@ cargo run -p rust-runner -- tests/compatibility/machines/simple/toggle.json > rs
 node tests/compatibility/compare.mjs js-out.json rs-out.json
 ```
 
-**Current status: 25 hand-crafted + 31 extracted vectors pass** against the xstate.js reference implementation. Extracted vectors are faithfulness-guarded (config/IR and initial-state checks) at generation time.
+**Current status:** all hand-crafted vectors pass against the xstate.js reference implementation. Extracted vectors are regenerated in CI on every run (they are not committed) and are faithfulness-guarded at generation time: config/IR and initial-state checks, and sources the parser rejects as unrepresentable are skipped.
 
 The xstate.js source is vendored as a git submodule at `tests/compatibility/xstate-vendor/` (pinned to a specific commit). Test vectors are derived from xstate.js test files without modifying them. Each vector maps a subset of xstate.js behavior that our runtime is expected to match.
 
@@ -303,7 +321,7 @@ Results are written to `benchmarks/results/report.md`.
 
 ```bash
 cargo build --workspace                        # Build all crates
-cargo test --workspace                         # Run all unit tests (205 tests)
+cargo test --workspace                         # Run all unit tests + doctests
 cargo fmt --all -- --check                     # Format check
 cargo clippy --all-targets --all-features -- -D warnings  # Lint
 
@@ -335,11 +353,12 @@ the WASM package, publishes crates to crates.io in dependency order, and cuts a
 GitHub Release. See [CHANGELOG.md](CHANGELOG.md) and the
 [releases page](https://github.com/yestechgroup/restingstate/releases).
 
-**Rust** — depend on a released tag:
+**Rust** — no release tag has been pushed yet, so depend on a pinned commit of `main`
+(switch to `tag = "vX.Y.Z"` once the first tag is cut):
 
 ```toml
 [dependencies]
-restingstate = { git = "https://github.com/yestechgroup/restingstate", tag = "v0.2.1" }
+restingstate = { git = "https://github.com/yestechgroup/restingstate", rev = "<commit-sha>" }
 ```
 
 The umbrella crate re-exports the full public surface (`prelude`, Interpreter,
