@@ -90,5 +90,5 @@ node tests/compatibility/compare.mjs js-out.json rs-out.json
 | Component | Version |
 |-----------|---------|
 | xstate.js (target) | v5 |
-| OXC parser | 0.161.x |
+| OXC parser | 0.162.x |
 | Rust MSRV | 1.98 |

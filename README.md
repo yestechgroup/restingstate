@@ -322,7 +322,7 @@ cd crates/xstate-wasm && ./build.sh
 ## 8. Version Pinning
 
 - **XState v5**: pinned in `packages/package.json`
-- **OXC**: 0.161.x
+- **OXC**: 0.162.x
 - **Rust**: edition 2024, MSRV 1.98 (toolchain pinned via `rust-toolchain.toml`)
 
 ---
