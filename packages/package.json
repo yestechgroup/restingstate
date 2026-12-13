@@ -7,7 +7,7 @@
     "compare": "node ../tests/compatibility/compare.mjs"
   },
   "dependencies": {
-    "xstate": "^5.33.4"
+    "xstate": "^5.33.5"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

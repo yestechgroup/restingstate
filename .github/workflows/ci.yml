@@ -164,7 +164,7 @@ jobs:
           node examples/js-embed/demo.mjs
 
   # MSRV floor check. workspace.package rust-version = "1.98" (raised from 1.97
-  # because oxc 0.161 requires 1.98; rust-toolchain.toml pins 1.100.1 for everyone
+  # because oxc 0.162 requires 1.98; rust-toolchain.toml pins 1.100.1 for everyone
   # else). Setting the `toolchain` input makes setup-rust-toolchain ignore the
   # toolchain file, and its default `override: true` runs `rustup override set 1.98`,
   # which wins over the file for every cargo call in this job — so the floor

@@ -420,7 +420,7 @@ The xstate.js source is vendored as a git submodule at `tests/compatibility/xsta
 ## Version Pinning
 
 - **XState v5**: pin exact version in `packages/package.json`
-- **OXC**: 0.161.x
+- **OXC**: 0.162.x
 - **Rust MSRV**: 1.98 (edition 2024, toolchain pinned via `rust-toolchain.toml`)
 
 ---

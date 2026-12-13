@@ -23,6 +23,6 @@
   },
   "homepage": "https://github.com/yestechgroup/restingstate#readme",
   "dependencies": {
-    "xstate": "^5.33.4"
+    "xstate": "^5.33.5"
   }
 }
